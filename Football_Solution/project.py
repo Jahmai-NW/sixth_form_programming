@@ -45,7 +45,7 @@ creditsTitle = creditsFont.render("Credits", True, (235, 235, 235), (18, 18, 22)
 creditsTitleRect = creditsTitle.get_rect(center=(500, 45))
 
 messageFont = pygame.font.Font("freesansbold.ttf", 20)
-creditsMessage1 = messageFont.render("made by THE big J, Jahmai of course. big up Ms Lassami!", True, (255, 255, 255), (120, 0, 35),)
+creditsMessage1 = messageFont.render("made by THE big J, Jahmai of course. big up Ms Lassami, big up my mother! hello world!", True, (255, 255, 255), (120, 0, 35),)
 credits1Rect = creditsMessage1.get_rect(center=(500, 300))
 
 customisationFont = pygame.font.Font("freesansbold.ttf", 60)
@@ -152,12 +152,17 @@ def draw_new_gamePENALTYTAKER():
 
 
 def draw_penalty_shootout():
+    if pygame.time.get_ticks() == scored_until:
+        screen.blit(scoredBG, (0, 0))
+        return
+    
     penaltyBG.render(screen)
     penaltyTaker.updateBall()
 
     ballRect = ballImage.get_rect(
         center=(penaltyTaker.ballX, penaltyTaker.ballY)
     )
+
     screen.blit(ballImage, ballRect)
 
 
@@ -221,7 +226,7 @@ current_screen = "main_menu"
 while running:
     for event in pygame.event.get():
         handle_textbox_event(event)
-
+        scored_until = 0
         if event.type == pygame.QUIT:
             running = False
 
@@ -254,10 +259,10 @@ while running:
             elif current_screen == "penalty_shootout":
                 if penaltyTaker.ballMoving == False:
                     selectedShot = penaltyTaker.selectShot(event.pos)
-                    if selectedShot != None:
+                    if selectedShot is not None:
                         print("Player selected:", selectedShot)
                         if selectedShot == "Middle Centre":
-                            scoredBG.blit(screen)
+                                scored_until = pygame.time.get_ticks() + 2000  # Show for 2 seconds
 
 
             elif current_screen == "customisation":
@@ -295,4 +300,4 @@ while running:
 
 pygame.quit()
 
-#if player scores, image pops up, time limiot
+#if player scores, image pops up, time limit
