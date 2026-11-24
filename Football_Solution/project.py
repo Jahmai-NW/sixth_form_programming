@@ -45,7 +45,7 @@ creditsTitle = creditsFont.render("Credits", True, (235, 235, 235), (18, 18, 22)
 creditsTitleRect = creditsTitle.get_rect(center=(500, 45))
 
 messageFont = pygame.font.Font("freesansbold.ttf", 20)
-creditsMessage1 = messageFont.render("made by THE big J, Jahmai of course. big up Ms Lassami, big up my mother! hello world!", True, (255, 255, 255), (120, 0, 35),)
+creditsMessage1 = messageFont.render("made by THE big J, Jahmai of course. big up Ms Lassami and Mr Stevens!", True, (255, 255, 255), (120, 0, 35),)
 credits1Rect = creditsMessage1.get_rect(center=(500, 300))
 
 customisationFont = pygame.font.Font("freesansbold.ttf", 60)
@@ -151,8 +151,8 @@ def draw_new_gamePENALTYTAKER():
     backtoMainMenuButton.draw(screen)
 
 
-def draw_penalty_shootout():
-    if pygame.time.get_ticks() == scored_until:
+def draw_penalty_shootout(): 
+    if pygame.time.get_ticks() < scored_until:
         screen.blit(scoredBG, (0, 0))
         return
     
@@ -259,7 +259,7 @@ while running:
             elif current_screen == "penalty_shootout":
                 if penaltyTaker.ballMoving == False:
                     selectedShot = penaltyTaker.selectShot(event.pos)
-                    if selectedShot is not None:
+                    if selectedShot != None:
                         print("Player selected:", selectedShot)
                         if selectedShot == "Middle Centre":
                                 scored_until = pygame.time.get_ticks() + 2000  # Show for 2 seconds
