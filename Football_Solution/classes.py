@@ -54,17 +54,17 @@ class PenaltyTaker():
 
         # shooting zones represented as rectangles on the screen
         self.shotZones = {
-            "Top Left": pygame.Rect(350, 150, 100, 100),
-            "Top Centre": pygame.Rect(450, 150, 100, 100),
-            "Top Right": pygame.Rect(550, 150, 100, 100),
+            "Top Left": pygame.Rect(150, 175, 150, 100),
+            "Top Centre": pygame.Rect(450, 175, 100, 100),
+            "Top Right": pygame.Rect(750, 175, 100, 100),
 
-            "Middle Left": pygame.Rect(350, 250, 100, 100),
+            "Middle Left": pygame.Rect(150, 275, 100, 100),
             "Middle Centre": pygame.Rect(450, 250, 100, 100),
-            "Middle Right": pygame.Rect(550, 250, 100, 100),
+            "Middle Right": pygame.Rect(750, 250, 100, 100),
 
-            "Bottom Left": pygame.Rect(350, 350, 100, 100),
+            "Bottom Left": pygame.Rect(150, 350, 100, 100),
             "Bottom Centre": pygame.Rect(450, 350, 100, 100),
-            "Bottom Right": pygame.Rect(550, 350, 100, 100)
+            "Bottom Right": pygame.Rect(750, 350, 100, 100)
         }
 
     def setTotalScore(self, totalScore):

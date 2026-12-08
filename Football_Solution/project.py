@@ -151,7 +151,7 @@ def draw_new_gamePENALTYTAKER():
     backtoMainMenuButton.draw(screen)
 
 
-def draw_penalty_shootout(): 
+def draw_penalty_shootout_celImage(): 
     if pygame.time.get_ticks() < scored_until:
         screen.blit(scoredBG, (0, 0))
         return
@@ -207,7 +207,7 @@ def draw_current_screen():
     elif current_screen == "create_new_game":
         draw_new_gamePENALTYTAKER()
     elif current_screen == "penalty_shootout":
-        draw_penalty_shootout()
+        draw_penalty_shootout_celImage()
     elif current_screen == "customisation":
         draw_customisation()
     elif current_screen == "settings":
