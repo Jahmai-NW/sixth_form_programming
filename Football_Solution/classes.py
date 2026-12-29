@@ -98,27 +98,27 @@ class PenaltyTaker():
 
     def updateBall(self):
 
-        if self.ballMoving:
+        if self.ballMoving: #if the ball is moving, update its position towards the target position
 
-            speed = 5
+            speed = 5 #speed at which the ball moves towards the target position
 
-            if self.ballX < self.targetX:
+            if self.ballX < self.targetX: #if the ball's x-coordinate is less than the target x-coordinate, move the ball to the right by the speed value, but not exceeding the target x-coordinate
                 self.ballX = min(self.ballX + speed, self.targetX)
 
-            elif self.ballX > self.targetX:
+            elif self.ballX > self.targetX: #if the ball's x-coordinate is greater than the target x-coordinate, move the ball to the left by the speed value, but not going below the target x-coordinate
                 self.ballX = max(self.ballX - speed, self.targetX)
 
-            if self.ballY < self.targetY:
+            if self.ballY < self.targetY: #if the ball's y-coordinate is less than the target y-coordinate, move the ball down by the speed value, but not exceeding the target y-coordinate
                 self.ballY = min(self.ballY + speed, self.targetY)
 
-            elif self.ballY > self.targetY:
+            elif self.ballY > self.targetY: #if the ball's y-coordinate is greater than the target y-coordinate, move the ball up by the speed value, but not going above the target y-coordinate
                 self.ballY = max(self.ballY - speed, self.targetY)
 
-            if self.ballX == self.targetX and self.ballY == self.targetY:
-                self.ballMoving = False 
-                time.sleep(0.5) # time delay of ball respawning
-                self.ballX = 500 # Initial x-coordinate of the ball
-                self.ballY = 540 # Initial y-coordinate of the ball
+            if self.ballX == self.targetX and self.ballY == self.targetY: #if the ball has reached the target position, set the ball moving flag to False and reset the ball's position after a short delay
+                self.ballMoving = False #ball has reached the target position, so set the ball moving flag to False
+                time.sleep(0.5) #time delay of ball respawning 
+                self.ballX = 500 #Initial x-coordinate of the ball
+                self.ballY = 540 #Initial y-coordinate of the ball
 
 
 class Goalkeeper():
@@ -156,19 +156,19 @@ class ButtonCreation():
         self.font = pygame.font.Font('freesansbold.ttf', 25)
 
     def draw(self, screen):
-        mouse_pos = pygame.mouse.get_pos()
-        if self.rect.collidepoint(mouse_pos):
+        mouse_pos = pygame.mouse.get_pos() #get the position of the mouse
+        if self.rect.collidepoint(mouse_pos): #if the mouse position is within the button's rectangle, draw the button with the hover colour and a border
             pygame.draw.rect(screen, self.hover_colour, self.rect, width=5)
-        else:
+        else: #if the mouse position is not within the button's rectangle, draw the button with the normal colour and a border
             pygame.draw.rect(screen, self.colour, self.rect, width=5)
 
-        text_surf = self.font.render(self.text, True, (150, 0, 0))
-        screen.blit(text_surf, (self.rect.x + 10, self.rect.y + 10))
+        text_surf = self.font.render(self.text, True, (150, 0, 0)) #render the button's text with the specified font and colour
+        screen.blit(text_surf, (self.rect.x + 10, self.rect.y + 10)) #draw the button's text on the screen at the specified position within the button's rectangle
 
     def is_clicked(self):
         mouse_pos = pygame.mouse.get_pos()
-        mouse_click = pygame.mouse.get_pressed()[0]
-        return self.rect.collidepoint(mouse_pos) and mouse_click
+        mouse_click = pygame.mouse.get_pressed()[0] #check if the left mouse button is pressed
+        return self.rect.collidepoint(mouse_pos) and mouse_click #returns True if the mouse position is within the button's rectangle and the left mouse button is pressed, indicating that the button has been clicked
 
     
 
@@ -207,7 +207,7 @@ class ViewScorePanel():
 
 
     # --- TEXTBOX STATE ---
-textbox_rect = pygame.Rect(100, 100, 200, 32)
+textbox_rect = pygame.Rect(100, 100, 200, 32) 
 textbox_active = False
 textbox_text = ""
 currentUserName = ""

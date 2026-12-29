@@ -136,14 +136,15 @@ def draw_main_menu():
 
 def draw_new_gamePENALTYTAKER():
     # screen.fill((18, 70, 45))
-    newGameMenuBG.render(screen)
+    newGameMenuBG.render(screen) #render the new game background image on the screen
 
     welcomeMessage = welcomeFont.render(
         f"Welcome {classes.currentUserName}, you play for {newPlayer.selectedTeam}",
         True,
         (235, 235, 235),
         (11, 73, 127),
-    )
+    ) #render the welcome message with the current user's name and selected team using the specified font and colours
+     
     welcomeRect = welcomeMessage.get_rect(center=(500, 100))
     screen.blit(welcomeMessage, welcomeRect)
 
@@ -152,8 +153,8 @@ def draw_new_gamePENALTYTAKER():
 
 
 def draw_penalty_shootout_celImage(): 
-    if pygame.time.get_ticks() < scored_until:
-        screen.blit(scoredBG, (0, 0))
+    if pygame.time.get_ticks() < scored_until: #if the current time is less than the scored_until time, display the scored image on the screen
+        screen.blit(scoredBG, (0, 0)) #blits the scored image on the screen at the specified position
         return
     
     penaltyBG.render(screen)
