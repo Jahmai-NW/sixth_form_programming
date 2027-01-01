@@ -1,7 +1,7 @@
 import os
 import pygame
 import classes
-from classes import (Player, Background, ButtonCreation, PenaltyTaker, draw_textbox, handle_textbox_event)
+from classes import (Player, Background, ButtonCreation, PenaltyTaker, Goalkeeper, draw_textbox, handle_textbox_event)
 
 pygame.init()
 
@@ -52,7 +52,7 @@ customisationFont = pygame.font.Font("freesansbold.ttf", 60)
 customisationTitle = customisationFont.render("Customisation", True, (235, 235, 235), (11, 73, 127))
 customisationTitleRect = customisationTitle.get_rect(center=(500, 45))
 
-welcomeFont = pygame.font.Font("freesansbold.ttf", 45)
+welcomeFont = pygame.font.Font("freesansbold.ttf", 36)
 
 # Buttons
 newGameButton = ButtonCreation(400, 200, 200, 50, "   New Game", (255, 195, 0), (0, 128, 128))
@@ -105,7 +105,16 @@ goalkeeperGameButton = ButtonCreation(
 )
 
 penaltyTaker = PenaltyTaker(0, "")
+goalkeeper = Goalkeeper(0, "")
 
+# Match state
+MAX_SHOTS = 5
+RESULT_TIME = 2000 #milliseconds the goal/miss image stays on screen
+shotsTaken = 0
+resultImage = None #scoredBG or missedBG while a result is showing
+resultUntil = 0
+HOLD_TIME = 700 #milliseconds the dive stays visible before the result image
+showResultAt = 0
 
 def clicked(button, event):
     #returns True when left mouse button clicked
@@ -133,13 +142,23 @@ def draw_main_menu():
     creditsButton.draw(screen)
     draw_textbox(screen)
 
+    nameHint = messageFont.render(
+        f"Name: {classes.currentUserName}" if classes.currentUserName else "Type your name, press Enter",
+        True, (255, 255, 255), (11, 73, 127))
+    screen.blit(nameHint, (100, 138))
+
 
 def draw_new_gamePENALTYTAKER():
     # screen.fill((18, 70, 45))
     newGameMenuBG.render(screen) #render the new game background image on the screen
 
+    if ready_to_play():
+        text = f"Welcome {classes.currentUserName}, you play for {newPlayer.selectedTeam}"
+    else:
+        text = "Enter a name and choose a team first"
+
     welcomeMessage = welcomeFont.render(
-        f"Welcome {classes.currentUserName}, you play for {newPlayer.selectedTeam}",
+        text,
         True,
         (235, 235, 235),
         (11, 73, 127),
@@ -152,19 +171,56 @@ def draw_new_gamePENALTYTAKER():
     backtoMainMenuButton.draw(screen)
 
 
-def draw_penalty_shootout_celImage(): 
-    if pygame.time.get_ticks() < scored_until: #if the current time is less than the scored_until time, display the scored image on the screen
-        screen.blit(scoredBG, (0, 0)) #blits the scored image on the screen at the specified position
+def ready_to_play(): #a name and a team are both needed before a match
+    return classes.currentUserName != "" and newPlayer.selectedTeam != None
+
+
+def start_match(): #resets everything for a new set of penalties
+    global shotsTaken, resultImage
+    shotsTaken = 0
+    resultImage = None
+    penaltyTaker.setTotalScore(0)
+    penaltyTaker.resetBall()
+    goalkeeper.reset()
+
+
+def update_shootout():
+    global shotsTaken, resultImage, resultUntil, showResultAt
+
+    if resultImage != None: #a result is showing, wait for the time limit
+        if pygame.time.get_ticks() >= resultUntil:
+            resultImage = None
+            penaltyTaker.resetBall()
+            goalkeeper.reset()
+
+    elif penaltyTaker.updateBall(): #True only on the frame the ball arrives
+        shotsTaken += 1
+        if goalkeeper.theDiveDirection == penaltyTaker.getShotDirection():
+            resultImage = missedBG
+        else:
+            resultImage = scoredBG
+            penaltyTaker.setTotalScore(penaltyTaker.getTotalScore() + 1)
+        showResultAt = pygame.time.get_ticks() + HOLD_TIME
+        resultUntil = showResultAt + RESULT_TIME
+
+
+def draw_penalty_shootout():
+    update_shootout()
+
+    if resultImage != None and pygame.time.get_ticks() >= showResultAt: #if the result image is showing and the hold time has passed, draw the result image on the screen
+        screen.blit(resultImage, (0, 0))
         return
-    
-    penaltyBG.render(screen)
-    penaltyTaker.updateBall()
 
-    ballRect = ballImage.get_rect(
-        center=(penaltyTaker.ballX, penaltyTaker.ballY)
-    )
+    penaltyBG.render(screen) #draw the penalty shootout background image on the screen
+    goalkeeper.draw(screen) #draw the goalkeeper on the screen
+    ballRect = ballImage.get_rect(center=(penaltyTaker.ballX, penaltyTaker.ballY)) #get the rectangle for the ball image centered at the ball's current position
+    screen.blit(ballImage, ballRect) #draw the ball image on the screen at the ball's current position
 
-    screen.blit(ballImage, ballRect)
+    text = f"Goals: {penaltyTaker.getTotalScore()}   Shots: {shotsTaken}/{MAX_SHOTS}" #display the current number of goals and shots taken on the screen
+    if shotsTaken == MAX_SHOTS: #if the maximum number of shots has been taken, display "Full time!" before the score text
+        text = "Full time!   " + text
+    screen.blit(messageFont.render(text, True, (255, 255, 255), (0, 0, 0)), (20, 20))
+    backtoMainMenuButton.draw(screen)
 
 
 def draw_customisation():
@@ -208,7 +264,7 @@ def draw_current_screen():
     elif current_screen == "create_new_game":
         draw_new_gamePENALTYTAKER()
     elif current_screen == "penalty_shootout":
-        draw_penalty_shootout_celImage()
+        draw_penalty_shootout()
     elif current_screen == "customisation":
         draw_customisation()
     elif current_screen == "settings":
@@ -220,14 +276,15 @@ def draw_current_screen():
     elif current_screen == "credits":
         draw_credits()
 
+############################################################################
 
 running = True
 current_screen = "main_menu"
 
 while running:
     for event in pygame.event.get():
-        handle_textbox_event(event)
-        scored_until = 0
+        if current_screen == "main_menu": #textbox only exists on the main menu
+            handle_textbox_event(event)
         if event.type == pygame.QUIT:
             running = False
 
@@ -252,19 +309,21 @@ while running:
                     running = False
 
             elif current_screen == "create_new_game":
-                if clicked(penaltyTakerGameButton, event):
+                if clicked(penaltyTakerGameButton, event) and ready_to_play():
+                    start_match()
                     current_screen = "penalty_shootout"
                 elif clicked(backtoMainMenuButton, event):
                     current_screen = "main_menu"
 
             elif current_screen == "penalty_shootout":
-                if penaltyTaker.ballMoving == False:
+                if resultImage == None and clicked(backtoMainMenuButton, event):
+                    current_screen = "main_menu"
+
+                elif (resultImage == None and penaltyTaker.ballMoving == False and shotsTaken < MAX_SHOTS):
                     selectedShot = penaltyTaker.selectShot(event.pos)
                     if selectedShot != None:
                         print("Player selected:", selectedShot)
-                        if selectedShot == "Middle Centre":
-                                scored_until = pygame.time.get_ticks() + 2000  # Show for 2 seconds
-
+                        print("Keeper dived:", goalkeeper.chooseDiv(penaltyTaker.shotZones))
 
             elif current_screen == "customisation":
                 if clicked(custbacktoMainMenuButton, event):

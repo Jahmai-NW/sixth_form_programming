@@ -1,6 +1,6 @@
 import pygame
 import os
-import time
+import random
 
 class Player():
     #private username
@@ -114,11 +114,16 @@ class PenaltyTaker():
             elif self.ballY > self.targetY: #if the ball's y-coordinate is greater than the target y-coordinate, move the ball up by the speed value, but not going above the target y-coordinate
                 self.ballY = max(self.ballY - speed, self.targetY)
 
-            if self.ballX == self.targetX and self.ballY == self.targetY: #if the ball has reached the target position, set the ball moving flag to False and reset the ball's position after a short delay
+            if self.ballX == self.targetX and self.ballY == self.targetY: #if the ball has reached the target position
                 self.ballMoving = False #ball has reached the target position, so set the ball moving flag to False
-                time.sleep(0.5) #time delay of ball respawning 
-                self.ballX = 500 #Initial x-coordinate of the ball
-                self.ballY = 540 #Initial y-coordinate of the ball
+                return True #tells the main loop that the shot has just finished
+
+        return False
+
+    def resetBall(self): #puts the ball back on the penalty spot
+        self.ballX = 500
+        self.ballY = 540
+        self.ballMoving = False
 
 
 class Goalkeeper():
@@ -126,9 +131,57 @@ class Goalkeeper():
     #private totalScore
     #private diveDirection
 
+    HOME = (500, 345) #where the gloves are while waiting (change to suit the goal image)
+    SPEED = 6
+
+    #which image to use for each zone, and whether to mirror it
+    POSES = {
+        "Top Left": ("dive_high", False),
+        "Top Centre": ("jump", False),
+        "Top Right": ("dive_high", True),
+        "Middle Left": ("dive_mid", False),
+        "Middle Centre": ("catch", False),
+        "Middle Right": ("dive_mid", True),
+        "Bottom Left": ("dive_low", False),
+        "Bottom Centre": ("crouch", False),
+        "Bottom Right": ("dive_low", True)
+    }
+
     def __init__(self, theTotalScore, theDiveDirection):
         self.totalScore = theTotalScore
         self.theDiveDirection = theDiveDirection
+
+        folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Images", "keeper")
+        self.images = {}
+        for name in ("idle1", "idle2", "jump", "catch", "crouch", "dive_high", "dive_mid", "dive_low"):
+            self.images[name] = pygame.image.load(os.path.join(folder, name + ".png")).convert_alpha()
+
+        self.reset()
+
+    def reset(self): #back to the middle of the goal
+        self.x, self.y = self.HOME
+        self.targetX, self.targetY = self.HOME
+        self.theDiveDirection = ""
+
+    def chooseDive(self, shotZones): #picks a zone at random and aims for its centre
+        self.theDiveDirection = random.choice(list(shotZones))
+        self.targetX, self.targetY = shotZones[self.theDiveDirection].center
+        return self.theDiveDirection
+
+    def update(self): #moves up to SPEED pixels towards the target each frame
+        self.x += max(-self.SPEED, min(self.SPEED, self.targetX - self.x))
+        self.y += max(-self.SPEED, min(self.SPEED, self.targetY - self.y))
+
+    def draw(self, screen):
+        if self.theDiveDirection == "": #waiting: swap between two images
+            image = self.images["idle1" if (pygame.time.get_ticks() // 300) % 2 == 0 else "idle2"]
+        else:
+            name, mirrored = self.POSES[self.theDiveDirection]
+            image = self.images[name]
+            if mirrored:
+                image = pygame.transform.flip(image, True, False)
+
+        screen.blit(image, image.get_rect(center=(self.x, self.y))) #gloves are at the image centre
 
 
 class MainGame():
@@ -211,6 +264,7 @@ textbox_rect = pygame.Rect(100, 100, 200, 32)
 textbox_active = False
 textbox_text = ""
 currentUserName = ""
+MAX_NAME_LENGTH = 12
 textbox_color_inactive = pygame.Color('lightskyblue3')
 textbox_color_active = pygame.Color('dodgerblue2')
 textbox_color = textbox_color_inactive
@@ -228,15 +282,14 @@ def handle_textbox_event(event):
     if event.type == pygame.KEYDOWN and textbox_active:
         if event.key == pygame.K_RETURN:
             global currentUserName
-            currentUserName = ""
-            
-            print(textbox_text)
-            currentUserName = textbox_text
-            textbox_text = ""
-              
+            if textbox_text.strip() != "": #validation: a name made only of spaces is rejected
+                currentUserName = textbox_text.strip()
+                print(currentUserName)
+                textbox_text = ""
+
         elif event.key == pygame.K_BACKSPACE:
             textbox_text = textbox_text[:-1]
-        else:
+        elif event.unicode.isprintable() and len(textbox_text) < MAX_NAME_LENGTH: #validation: length limit
             textbox_text += event.unicode
 
 
