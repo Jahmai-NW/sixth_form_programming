@@ -132,7 +132,7 @@ class Goalkeeper():
     #private diveDirection
 
     HOME = (500, 345) #where the gloves are while waiting (change to suit the goal image)
-    SPEED = 6
+    SPEED = 6 #speed at which the goalkeeper moves
 
     #which image to use for each zone, and whether to mirror it
     POSES = {
@@ -153,10 +153,10 @@ class Goalkeeper():
 
         folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Images", "keeper")
         self.images = {}
-        for name in ("idle1", "idle2", "jump", "catch", "crouch", "dive_high", "dive_mid", "dive_low"):
+        for name in ("idle1", "idle2", "jump", "catch", "crouch", "dive_high", "dive_mid", "dive_low"): #for each image name, load the corresponding image file and store it in the images dictionary
             self.images[name] = pygame.image.load(os.path.join(folder, name + ".png")).convert_alpha()
 
-        self.reset()
+        self.reset() #puts the goalkeeper back in the middle of the goal
 
     def reset(self): #back to the middle of the goal
         self.x, self.y = self.HOME
@@ -165,8 +165,8 @@ class Goalkeeper():
 
     def chooseDive(self, shotZones): #picks a zone at random and aims for its centre
         self.theDiveDirection = random.choice(list(shotZones))
-        self.targetX, self.targetY = shotZones[self.theDiveDirection].center
-        return self.theDiveDirection
+        self.targetX, self.targetY = shotZones[self.theDiveDirection].center #sets the target position to the center of the selected shot zone
+        return self.theDiveDirection #returns the selected dive direction
 
     def update(self): #moves up to SPEED pixels towards the target each frame
         self.x += max(-self.SPEED, min(self.SPEED, self.targetX - self.x))
@@ -174,11 +174,11 @@ class Goalkeeper():
 
     def draw(self, screen):
         if self.theDiveDirection == "": #waiting: swap between two images
-            image = self.images["idle1" if (pygame.time.get_ticks() // 300) % 2 == 0 else "idle2"]
+            image = self.images["idle1" if (pygame.time.get_ticks() // 300) % 2 == 0 else "idle2"] #swap between two idle images
         else:
-            name, mirrored = self.POSES[self.theDiveDirection]
+            name, mirrored = self.POSES[self.theDiveDirection] #get the image name and whether to mirror it based on the dive direction
             image = self.images[name]
-            if mirrored:
+            if mirrored: #if the image needs to be mirrored, flip it horizontally
                 image = pygame.transform.flip(image, True, False)
 
         screen.blit(image, image.get_rect(center=(self.x, self.y))) #gloves are at the image centre

@@ -187,6 +187,8 @@ def start_match(): #resets everything for a new set of penalties
 def update_shootout():
     global shotsTaken, resultImage, resultUntil, showResultAt
 
+    goalkeeper.update() #update the goalkeeper's position each frame
+
     if resultImage != None: #a result is showing, wait for the time limit
         if pygame.time.get_ticks() >= resultUntil:
             resultImage = None
@@ -276,6 +278,22 @@ def draw_current_screen():
     elif current_screen == "credits":
         draw_credits()
 
+
+SOUND_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Sounds")
+currentTrack = None
+
+def update_music(): #changes the music only when a different track is needed
+    global currentTrack
+    if current_screen == "penalty_shootout":
+        track = "match_theme.ogg"
+    else:
+        track = "menu_theme.ogg"
+
+    if track != currentTrack:
+        pygame.mixer.music.load(os.path.join(SOUND_FOLDER, track))
+        pygame.mixer.music.set_volume(0.4) #0.0 is silent, 1.0 is full volume
+        pygame.mixer.music.play(-1) #-1 means loop forever
+        currentTrack = track
 ############################################################################
 
 running = True
@@ -323,7 +341,7 @@ while running:
                     selectedShot = penaltyTaker.selectShot(event.pos)
                     if selectedShot != None:
                         print("Player selected:", selectedShot)
-                        print("Keeper dived:", goalkeeper.chooseDiv(penaltyTaker.shotZones))
+                        print("Keeper dived:", goalkeeper.chooseDive(penaltyTaker.shotZones))
 
             elif current_screen == "customisation":
                 if clicked(custbacktoMainMenuButton, event):
@@ -353,7 +371,8 @@ while running:
             ):
                 if clicked(backtoMainMenuButton, event):
                     current_screen = "main_menu"
-
+                    
+    update_music()
     draw_current_screen()
     pygame.display.update()
     clock.tick(120)
